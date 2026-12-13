@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Single-cell Dataset Explorer</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="plotly.min.js"></script><script defer src="jspdf.min.js"></script>
+<script defer src="data.js"></script><script defer src="charts.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><span>✣</span> Single-cell Dataset Explorer</header>
+<nav></nav>
+<div id="workspace">
+<aside>
+<label>Dataset<select id="dataset"><option value="human">Human ENCCs</option><option value="mouse">Mouse ENCCs</option></select></label>
+<div data-pages="12345">
+<label>Group by<select id="group"></select></label>
+<label>Split by / stratum<select id="split"></select></label>
+<details><summary>Filter cells</summary><div id="filters"></div></details>
+</div>
+<div data-pages="6" id="compare"></div>
+<label data-pages="12">Embedding<select id="embedding"></select></label>
+<div data-pages="2346"><label>Genes<input id="genes" value="PHOX2B" list="suggestions" autocomplete="off"></label><datalist id="suggestions"></datalist>
+<small>Separate up to 12 genes with spaces or commas.</small></div>
+<details data-pages="0126"><summary>Point settings</summary>
+<label>Point size<input type="range" id="size" min="1" max="10" value="4"></label>
+<label>Opacity<input type="range" id="opacity" min=".1" max="1" step=".05" value=".85"></label>
+<label><input type="checkbox" id="labels"> Label groups</label></details>
+<label data-pages="236">Expression palette<select id="palette"><option>Viridis</option><option>Plasma</option><option>Magma</option><option>Inferno</option></select></label>
+<details data-pages="26"><summary>Expression scale</summary>
+<label><input type="checkbox" id="shared"> Share limits across genes</label>
+<label><input type="checkbox" id="order" checked> Draw high expression last</label>
+<label>Lower percentile<input id="low" type="number" min="0" max="100" value="0"></label>
+<label>Upper percentile<input id="high" type="number" min="0" max="100" value="100"></label>
+<label>Minimum override<input id="min" type="number" step="any"></label>
+<label>Maximum override<input id="max" type="number" step="any"></label></details>
+<label data-pages="36"><input type="checkbox" id="scaled"> Scale averages within each gene</label>
+<details data-pages="36"><summary>Dot settings</summary>
+<label>Groups to place first, comma-separated<input id="first"></label>
+<label>Shape<select id="shape"><option>circle</option><option>square</option></select></label>
+<label>Largest dot<input id="dots" type="range" min="5" max="36" value="21"></label>
+<label><input type="checkbox" id="flip"> Flip axes</label>
+<label>Axis label rotation<input type="range" min="0" max="90" id="angle" value="45"></label></details>
+<details data-pages="4"><summary>Violin settings</summary>
+<label><input type="checkbox" id="points"> Individual cells</label>
+<label><input type="checkbox" id="box"> Boxplot overlay</label>
+<label><input type="checkbox" id="median" checked> Median</label>
+<label>Width<input type="range" min=".2" max="1" step=".05" id="vwidth" value=".85"></label></details>
+<div data-pages="5"><label>Chart<select id="chart"><option>Percentage stacked bar</option><option>Stacked bar</option><option>Bar</option><option>Heatmap</option></select></label>
+<label>Metric<select id="metric"><option>Cell count</option><option>Cell percentage</option></select></label></div>
+<label><input type="checkbox" id="legend" checked> Show legend</label>
+<label>Plot columns<input id="cols" type="number" min="1" max="6" value="2"></label>
+<details><summary>Display and export</summary>
+<label>Display<select id="display"><option>Interactive</option><option>Static</option></select></label>
+<label>Width (inches)<input id="width" type="number" min="2" max="36" value="11"></label>
+<label>Height (inches)<input id="height" type="number" min="2" max="36" value="6"></label>
+<label>PNG / PDF DPI<input id="dpi" type="number" min="72" max="600" value="300"></label>
+<label>File name<input id="filename" value="single-cell-explorer"></label></details>
+<button id="generate">Generate plot</button>
+</aside>
+<main>
+<button id="toggle" aria-label="Toggle sidebar">☰</button>
+<h1></h1><div id="subtitle"></div>
+<div id="stats"></div>
+<details id="facts"><summary>Dataset details</summary><p></p></details>
+<div id="status" role="status"></div>
+<div id="charts"></div>
+<section id="downloads">Download <button>PNG</button><button>PDF</button><button>SVG</button><button>CSV</button></section>
+<details id="table"><summary>Underlying data</summary><input id="filter" placeholder="Search table"><div id="rows"></div><button id="prev">Previous</button> <span id="page"></span> <button id="next">Next</button></details>
+<div id="distributions"></div>
+</main></div></body></html>
