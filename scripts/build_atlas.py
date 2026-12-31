@@ -889,10 +889,6 @@ def main():
 
     manifest = {
         "title": "ENS-Atlas",
-        "subtitle": (
-            f"Enteric Nervous System Single-Cell Explorer · "
-            f"{total_cells:,} cells across Human In Vivo, Human In Vitro, and Mouse Full ENS Atlases"
-        ),
         "version": "2.1",
         "normalization": "CP10K + log1p",
         "orthologs": "orthologs.json",

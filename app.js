@@ -437,7 +437,6 @@ async function boot() {
     manifest = await loadManifest()
     orthos = await loadOrthologs()
     $('site-title').textContent = manifest.title || 'ENS-Atlas'
-    $('site-tagline').textContent = manifest.subtitle || ''
     $('dataset').replaceChildren(...manifest.datasets.map(ds => new Option(ds.name, ds.id)))
     await render()
   } catch (error) {

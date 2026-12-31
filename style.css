@@ -3,7 +3,6 @@ body{margin:0;color:#193c40;background:#f2f6f5;font:15px/1.5 Arial,sans-serif}
 header{display:flex;align-items:center;gap:14px;background:#123d42;color:white;padding:13px 28px}
 header span{color:#99dcbf;font-size:30px;line-height:1}
 #site-title{font-size:22px;font-weight:700;letter-spacing:-.4px;line-height:1.2}
-#site-tagline{font-size:12.5px;color:#bde3d8;font-weight:400;margin-top:2px}
 nav{display:flex;overflow:auto;background:white;border-bottom:1px solid #cfddda;padding:0 16px}
 nav a{padding:14px;color:#496263;font-weight:600;text-decoration:none;white-space:nowrap}
 nav a.active{border-bottom:3px solid #197367;color:#095a50}
@@ -26,12 +25,12 @@ button:hover{background:#e6f2ef}
 #stats{grid-template-columns:repeat(4,1fr)}
 #distributions{grid-template-columns:repeat(auto-fit,minmax(245px,1fr))}
 .atlas-card,#stats div,article,#distributions div{background:white;border:1px solid #d7e2df;border-radius:10px;padding:16px;min-width:0}
-.atlas-card{cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.atlas-card{cursor:pointer;transition:border-color .15s,box-shadow .15s;padding:18px 20px}
 .atlas-card:hover{border-color:#197367}
 .atlas-card.active{border-color:#197367;box-shadow:0 0 0 2px rgba(25,115,103,.15)}
-.atlas-card h3{margin:0 0 4px;font-size:16px;color:#123d42}
-.atlas-card .meta{font-size:13px;font-weight:600;color:#197367;margin-bottom:6px}
-.atlas-card p{margin:0;font-size:13px;color:#536f70}
+.atlas-card h3{margin:0 0 8px;font-size:22px;font-weight:700;letter-spacing:-.3px;line-height:1.25;color:#123d42}
+.atlas-card .meta{font-size:14px;font-weight:600;color:#197367;margin-bottom:6px}
+.atlas-card p{margin:0;font-size:13.5px;color:#536f70}
 #stats strong{display:block;font-size:28px;color:#15594f}
 article{padding:8px;overflow:auto}
 #subtitle,small{color:#536f70}
