@@ -89,6 +89,54 @@ function renderAtlasCards(activeId) {
   })
 }
 
+function overviewPieSpecs(d) {
+  const maintypeCol = d.columns.final_maintype ? 'final_maintype' : (d.columns.new_lineage ? 'new_lineage' : (d.columns.maintype ? 'maintype' : d.celltype))
+  const organCol = d.columns.organ ? 'organ' : (d.columns.tissue ? 'tissue' : d.group)
+  const organTitle = d.columns.organ ? 'Organ' : 'Culture Source / Tissue'
+  return [
+    { col: maintypeCol, title: 'Cell Type (Main Type)', palette: 'maintype' },
+    { col: d.time, title: 'Age / Stage', palette: 'age' },
+    { col: d.sample, title: 'Dataset / Study', palette: 'dataset' },
+    { col: organCol, title: organTitle, palette: 'organ' },
+  ].filter(spec => spec.col && d.columns[spec.col])
+}
+
+async function renderOverviewPies(d, ticket) {
+  const host = $('overview-pies')
+  host.replaceChildren()
+  const specs = overviewPieSpecs(d)
+  for (const spec of specs) {
+    if (ticket !== revision) return
+    const chart = donutPlot(d, spec.col, spec.title, spec.palette)
+    const card = document.createElement('div')
+    card.className = 'pie-card'
+    card.innerHTML =
+      `<div class="pie-head"><span class="pie-title">${escapeHTML(spec.title)}</span>` +
+      `<span class="pie-sub">${chart.counts.length} groups · ${escapeHTML(spec.col)}</span></div>`
+    const body = document.createElement('div')
+    body.className = 'pie-body'
+    const plotDiv = document.createElement('div')
+    plotDiv.className = 'pie-plot'
+    const legend = document.createElement('ul')
+    legend.className = 'pie-legend'
+    legend.innerHTML = chart.counts.map((item, i) => {
+      const pct = (100 * item.count / chart.total).toFixed(1)
+      return `<li title="${escapeHTML(item.label)}: ${format(item.count)} cells (${pct}%)">` +
+        `<span class="pie-dot" style="background:${chart.sliceColors[i]}"></span>` +
+        `<span class="pie-name">${escapeHTML(item.label)}</span>` +
+        `<span class="pie-val"><strong>${pct}%</strong>(${format(item.count)})</span></li>`
+    }).join('')
+    body.append(plotDiv, legend)
+    card.append(body)
+    host.append(card)
+    await Plotly.newPlot(plotDiv, chart.traces, chart.layout, {
+      responsive: true,
+      displayModeBar: false,
+      displaylogo: false,
+    })
+  }
+}
+
 function overview(d) {
   renderAtlasCards(d.id)
   const stats = {
@@ -98,7 +146,7 @@ function overview(d) {
     Studies: d.columns[d.sample].labels.length,
   }
   $('stats').innerHTML = Object.entries(stats).map(([k, v]) => `<div>${k}<strong>${format(v)}</strong></div>`).join('')
-  const distCols = unique([d.celltype, d.columns.new_lineage ? 'new_lineage' : null, d.columns.neuron_subtype ? 'neuron_subtype' : null, d.time, d.sample, d.group].filter(Boolean))
+  const distCols = unique([d.celltype, d.columns.final_maintype ? 'final_maintype' : null, d.columns.new_lineage ? 'new_lineage' : null, d.columns.neuron_subtype ? 'neuron_subtype' : null, d.time, d.sample, d.columns.organ ? 'organ' : (d.columns.tissue ? 'tissue' : null), d.group].filter(Boolean))
   $('distributions').innerHTML = distCols.map(n => {
     const counts = [...splitCells(d.indices, d.columns[n])].sort((a, b) => b[1].length - a[1].length)
     return `<div><strong>${escapeHTML(n)} distribution</strong><table>` +
@@ -215,10 +263,11 @@ async function render() {
   document.querySelectorAll('[data-pages]').forEach(el => el.hidden = !el.dataset.pages.includes(String(p)))
   $('dataset-wrap').hidden = p === 6
   $('facts').hidden = p !== 0
+  $('dist-details').hidden = p !== 0
   $('downloads').hidden = $('table').hidden = true
   $('status').textContent = 'Loading cells…'
-  for (const el of document.querySelectorAll('article > .plot')) Plotly.purge(el)
-  for (const id of ['charts', 'stats', 'distributions', 'rows', 'subtitle', 'atlas-cards']) $(id).replaceChildren()
+  for (const el of document.querySelectorAll('article > .plot, .pie-plot')) Plotly.purge(el)
+  for (const id of ['charts', 'overview-pies', 'stats', 'distributions', 'rows', 'subtitle', 'atlas-cards']) $(id).replaceChildren()
   renderedCharts = []
 
   try {
@@ -307,6 +356,10 @@ async function render() {
       }
     }
     if (ticket !== revision) return
+    if (p === 0) {
+      await renderOverviewPies(d, ticket)
+      if (ticket !== revision) return
+    }
 
     const notes = [...analysis.flatMap(a => a.notes), ...resolveNotes]
     if (useSnapshot) notes.push(`High-DPI WebGL snapshot mode active (${totalScatter} scatter panels) to keep browser responsive.`)
@@ -347,7 +400,7 @@ $('genes').oninput = () => {
 $('genes').onkeydown = e => { if (e.key === 'Enter') render() }
 $('toggle').onclick = () => {
   $('workspace').classList.toggle('closed')
-  document.querySelectorAll('article > .plot').forEach(el => Plotly.Plots.resize(el))
+  document.querySelectorAll('article > .plot, .pie-plot').forEach(el => Plotly.Plots.resize(el))
 }
 $('generate').onclick = $('dataset').onchange = window.onhashchange = render
 

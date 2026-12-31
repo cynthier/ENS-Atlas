@@ -99,8 +99,67 @@ function mapPlot(d, ids, field, red, g, limits, title) {
     traces,
     layout: {
       annotations,
-      xaxis: { title: axisLabel + ' 1', zeroline: false },
-      yaxis: { title: axisLabel + ' 2', scaleanchor: 'x', scaleratio: 1, zeroline: false },
+      xaxis: { title: axisLabel + ' 1', zeroline: false, constrain: 'domain' },
+      yaxis: { title: axisLabel + ' 2', scaleanchor: 'x', scaleratio: 1, constrain: 'domain', zeroline: false },
+    },
+  }
+}
+
+const piePalettes = {
+  maintype: ['#15616d', '#2a9d8f', '#e76f51', '#e9c46a', '#457b9d', '#7c63a6', '#8ab17d', '#c85a72'],
+  age: ['#d96b52', '#e89d58', '#68a691', '#287271', '#264653', '#5c6b82', '#94a7b5', '#b8869b'],
+  dataset: ['#1b6b72', '#3399ad', '#48a97c', '#e6a145', '#d9664a', '#8367b5', '#4b7ea6', '#c45b78', '#6e9a7d', '#b57f52', '#5f87a8', '#9e7297', '#4e9694', '#cf9c69', '#8391a6'],
+  organ: ['#18756a', '#3589b0', '#d67452', '#c89f2b', '#7663a3', '#58a382', '#b55875', '#677a91'],
+}
+
+function donutPlot(d, colName, title, paletteKey) {
+  const field = d.columns[colName]
+  const counts = [...splitCells(d.indices, field)]
+    .map(([label, cells]) => ({ label, count: cells.length }))
+    .sort((a, b) => b.count - a.count)
+  const total = d.n_cells
+  const pal = piePalettes[paletteKey] || colors
+  const sliceColors = counts.map((_, i) => pal[i % pal.length])
+  const pctTexts = counts.map(c => {
+    const pct = 100 * c.count / total
+    return pct >= 5.5 ? pct.toFixed(1) + '%' : ''
+  })
+  return {
+    title,
+    colName,
+    counts,
+    total,
+    sliceColors,
+    traces: [{
+      type: 'pie',
+      labels: counts.map(c => c.label),
+      values: counts.map(c => c.count),
+      hole: 0.58,
+      sort: false,
+      direction: 'clockwise',
+      rotation: 0,
+      text: pctTexts,
+      textinfo: 'text',
+      textposition: 'inside',
+      insidetextorientation: 'horizontal',
+      textfont: { family: 'Arial', size: 11.5, color: '#ffffff' },
+      marker: { colors: sliceColors, line: { color: '#ffffff', width: 2.2 } },
+      hovertemplate: '<b>%{label}</b><br>%{value:,} cells (%{percent})<extra></extra>',
+      hoverlabel: { bgcolor: '#123d42', bordercolor: '#123d42', font: { color: '#ffffff', size: 12.5 } },
+      pull: counts.map((_, i) => i === 0 ? 0.015 : 0),
+    }],
+    layout: {
+      margin: { l: 8, r: 8, t: 8, b: 8 },
+      showlegend: false,
+      paper_bgcolor: 'rgba(0,0,0,0)',
+      plot_bgcolor: 'rgba(0,0,0,0)',
+      annotations: [{
+        text: `<b>${format(total)}</b><br><span style="font-size:11px;color:#5d787a">cells</span>`,
+        x: 0.5,
+        y: 0.5,
+        showarrow: false,
+        font: { family: 'Arial', size: 17, color: '#123d42' },
+      }],
     },
   }
 }
