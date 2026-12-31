@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 body{margin:0;color:#193c40;background:#f2f6f5;font:15px/1.5 Arial,sans-serif}
-header{display:flex;align-items:center;gap:14px;background:#123d42;color:white;padding:13px 28px}
-header span{color:#99dcbf;font-size:30px;line-height:1}
+header{display:flex;align-items:center;gap:12px;background:#123d42;color:white;padding:12px 28px}
+.site-logo{width:32px;height:32px;flex-shrink:0;display:block}
 #site-title{font-size:22px;font-weight:700;letter-spacing:-.4px;line-height:1.2}
 nav{display:flex;overflow:auto;background:white;border-bottom:1px solid #cfddda;padding:0 16px}
 nav a{padding:14px;color:#496263;font-weight:600;text-decoration:none;white-space:nowrap}
