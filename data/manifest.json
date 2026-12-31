@@ -1,0 +1,40 @@
+{
+  "title": "ENS-Atlas",
+  "subtitle": "Enteric Nervous System Single-Cell Explorer · 200,914 cells across Human In Vivo, Human In Vitro, and Mouse Full ENS Atlases",
+  "version": "2.1",
+  "normalization": "CP10K + log1p",
+  "orthologs": "orthologs.json",
+  "ortholog_pairs": 14957,
+  "datasets": [
+    {
+      "id": "human_invivo",
+      "name": "Human ENS (In Vivo)",
+      "species": "human",
+      "n_cells": 58132,
+      "n_genes": 29980,
+      "default_celltype": "celltype",
+      "studies": 6,
+      "summary": "6 studies · 1st trimester to adult · 11 cell types + 14 refined neuronal subtypes"
+    },
+    {
+      "id": "human_invitro",
+      "name": "Human ENS (In Vitro)",
+      "species": "human",
+      "n_cells": 36462,
+      "n_genes": 31180,
+      "default_celltype": "final_celltype",
+      "studies": 4,
+      "summary": "4 studies · D4–D42 hPSC/ganglioid & primary neurospheres · 8 cell types + 13 refined neuronal subtypes"
+    },
+    {
+      "id": "mouse_ens",
+      "name": "Mouse ENS (Full Atlas)",
+      "species": "mouse",
+      "n_cells": 106320,
+      "n_genes": 19660,
+      "default_celltype": "neuron_subtype",
+      "studies": 15,
+      "summary": "15 studies · E9.5 to adult · Glial, Progenitor & 16 refined Neuronal subtypes (ENC1–ENC12, neuroblasts)"
+    }
+  ]
+}
