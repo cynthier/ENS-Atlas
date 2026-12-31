@@ -92,12 +92,12 @@ function renderAtlasCards(activeId) {
 function overviewPieSpecs(d) {
   const maintypeCol = d.columns.final_maintype ? 'final_maintype' : (d.columns.new_lineage ? 'new_lineage' : (d.columns.maintype ? 'maintype' : d.celltype))
   const organCol = d.columns.organ ? 'organ' : (d.columns.tissue ? 'tissue' : d.group)
-  const organTitle = d.columns.organ ? 'Organ' : 'Culture Source / Tissue'
+  const organTitle = d.columns.organ ? 'Organ' : 'Culture Source'
   return [
-    { col: maintypeCol, title: 'Cell Type (Main Type)', palette: 'maintype' },
-    { col: d.time, title: 'Age / Stage', palette: 'age' },
     { col: d.sample, title: 'Dataset / Study', palette: 'dataset' },
+    { col: d.time, title: 'Age / Stage', palette: 'age' },
     { col: organCol, title: organTitle, palette: 'organ' },
+    { col: maintypeCol, title: 'Cell Type (Main Type)', palette: 'maintype' },
   ].filter(spec => spec.col && d.columns[spec.col])
 }
 
@@ -221,7 +221,18 @@ function analyze(d, p, genes, groupCol = null) {
   return { plots, results, notes }
 }
 
-function makeLayout(chart) {
+function makeLayout(chart, isOverview = false) {
+  if (isOverview) {
+    return {
+      title: { text: chart.title, font: { size: 16, color: '#123d42' } },
+      font: { family: 'Arial', color: '#183b41' },
+      margin: { l: 52, r: 16, t: 44, b: 105 },
+      height: 640,
+      showlegend: on('legend'),
+      legend: { orientation: 'h', y: -0.15, x: 0.5, xanchor: 'center', font: { size: 11.5 } },
+      ...chart.layout,
+    }
+  }
   return {
     title: { text: chart.title, font: { size: 15 } },
     font: { family: 'Arial', color: '#183b41' },
@@ -264,6 +275,7 @@ async function render() {
   $('dataset-wrap').hidden = p === 6
   $('facts').hidden = p !== 0
   $('dist-details').hidden = p !== 0
+  $('visual-stage').classList.toggle('overview-layout', p === 0)
   $('downloads').hidden = $('table').hidden = true
   $('status').textContent = 'Loading cells…'
   for (const el of document.querySelectorAll('article > .plot, .pie-plot')) Plotly.purge(el)
@@ -338,7 +350,7 @@ async function render() {
       $('status').textContent = `Drawing ${j + 1} / ${charts.length}`
       const article = document.createElement('article')
       $('charts').append(article)
-      const layout = makeLayout(chart)
+      const layout = makeLayout(chart, p === 0)
       renderedCharts.push({ chart, layout })
       if (chart.isScatter && useSnapshot) {
         await renderStaticSnapshot(article, chart, layout)
